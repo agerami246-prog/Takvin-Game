@@ -1,0 +1,760 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-right: env(safe-area-inset-right, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+    --safe-left: env(safe-area-inset-left, 0px);
+  }
+
+  html {
+    font-family: "Vazirmatn", system-ui, -apple-system, sans-serif;
+    background-color: #0b1120;
+    color: #f8fafc;
+    overscroll-behavior: none;
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    min-height: 100dvh;
+    background-color: #0b1120;
+    color: #f8fafc;
+    -webkit-font-smoothing: antialiased;
+    overscroll-behavior: none;
+    padding-top: var(--safe-top);
+    padding-right: var(--safe-right);
+    padding-bottom: var(--safe-bottom);
+    padding-left: var(--safe-left);
+  }
+
+  #root {
+    min-height: 100vh;
+    min-height: 100dvh;
+    overscroll-behavior: none;
+  }
+
+  /* بهینه‌سازی لمس برای بوم‌های سه‌بعدی WebGL / Three.js تا چرخش دوربین باعث اسکرول صفحه نشود */
+  canvas,
+  [data-engine^="three.js"],
+  .webgl-canvas-container {
+    touch-action: none !important;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@layer utilities {
+  /* Phase 6: Mobile safe-area inset padding utilities for notched Android/iOS screens & gesture bars */
+  .safe-area-top {
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+
+  .safe-area-bottom {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  .safe-area-x {
+    padding-left: env(safe-area-inset-left, 0px);
+    padding-right: env(safe-area-inset-right, 0px);
+  }
+
+  .safe-area-hud-shell {
+    padding-top: max(0.625rem, env(safe-area-inset-top, 0px));
+    padding-right: max(0.625rem, env(safe-area-inset-right, 0px));
+    padding-bottom: max(0.625rem, env(safe-area-inset-bottom, 0px));
+    padding-left: max(0.625rem, env(safe-area-inset-left, 0px));
+  }
+
+  .touch-target-44 {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  /* Phase 7: Touch/pointer isolation & responsive viewport guard utilities */
+  .game-root-touch-guard {
+    overscroll-behavior: none;
+    touch-action: manipulation;
+  }
+
+  .hud-scroll-isolated {
+    overscroll-behavior: contain;
+    touch-action: pan-y;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .hud-scroll-isolated-x {
+    overscroll-behavior: contain;
+    touch-action: pan-x;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+@keyframes hero-neon-flow {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+@keyframes hero-legendary-particle {
+  0% {
+    transform: translate3d(0, 10px, 0) scale(0.6) rotate(45deg);
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.95;
+  }
+  75% {
+    opacity: 0.75;
+  }
+  100% {
+    transform: translate3d(var(--drift-x, 8px), -54px, 0) scale(1.15) rotate(135deg);
+    opacity: 0;
+  }
+}
+
+@keyframes hero-legendary-pulse {
+  0%,
+  100% {
+    opacity: 0.65;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes hero-orbit-slow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-hero-neon {
+  background-size: 240% 240%;
+  animation: hero-neon-flow 4.2s ease infinite;
+}
+
+.animate-hero-particle {
+  animation: hero-legendary-particle var(--dur, 3.6s) ease-in-out infinite;
+}
+
+.animate-hero-legendary-pulse {
+  animation: hero-legendary-pulse 2.4s ease-in-out infinite;
+}
+
+.animate-hero-orbit {
+  animation: hero-orbit-slow 16s linear infinite;
+}
+
+@keyframes battle-hero-lunge {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
+  }
+  32% {
+    transform: translate3d(-10px, 2px, 0) scale(0.97) rotate(-2deg);
+  }
+  52% {
+    transform: translate3d(clamp(68px, 16vw, 175px), -8px, 0) scale(1.07) rotate(4deg);
+  }
+  68% {
+    transform: translate3d(clamp(56px, 13vw, 145px), -4px, 0) scale(1.04) rotate(2deg);
+  }
+  100% {
+    transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
+  }
+}
+
+@keyframes battle-opponent-shake {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  15% {
+    transform: translate3d(10px, -4px, 0) rotate(2deg);
+  }
+  30% {
+    transform: translate3d(-11px, 3px, 0) rotate(-2.2deg);
+  }
+  45% {
+    transform: translate3d(9px, -2px, 0) rotate(1.6deg);
+  }
+  65% {
+    transform: translate3d(-7px, 2px, 0) rotate(-1.2deg);
+  }
+  82% {
+    transform: translate3d(4px, -1px, 0) rotate(0.6deg);
+  }
+}
+
+@keyframes battle-hit-flash {
+  0% {
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.88;
+  }
+  55% {
+    opacity: 0.42;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes battle-floating-damage {
+  0% {
+    transform: translate3d(-50%, 8px, 0) scale(0.65);
+    filter: brightness(1.85);
+    opacity: 0;
+  }
+  18% {
+    transform: translate3d(-50%, -14px, 0) scale(1.3);
+    filter: brightness(1.6);
+    opacity: 1;
+  }
+  55% {
+    transform: translate3d(-50%, -44px, 0) scale(1.06);
+    filter: brightness(1.2);
+    opacity: 0.96;
+  }
+  100% {
+    transform: translate3d(-50%, -82px, 0) scale(0.88);
+    filter: brightness(0.95);
+    opacity: 0;
+  }
+}
+
+.animate-battle-lunge {
+  animation: battle-hero-lunge 480ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-battle-shake {
+  animation: battle-opponent-shake 380ms ease-in-out;
+}
+
+.animate-battle-hit-flash {
+  animation: battle-hit-flash 380ms ease-out forwards;
+}
+
+.animate-battle-damage {
+  animation: battle-floating-damage 1020ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes battle-impact-spark {
+  0% {
+    transform: translate3d(-50%, -50%, 0) scale(1.2);
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(calc(-50% + var(--spark-x, 24px)), calc(-50% + var(--spark-y, -24px)), 0) scale(0.15);
+    opacity: 0;
+  }
+}
+
+.animate-battle-spark {
+  animation: battle-impact-spark 520ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* افکت ۱: شمشیرزنی سریع جنگجو و متن CRITICAL! */
+@keyframes battle-warrior-slash-a {
+  0% {
+    opacity: 0;
+    transform: translate3d(-45%, -45%, 0) rotate(-32deg) scaleX(0.25);
+  }
+  25% {
+    opacity: 1;
+    transform: translate3d(0%, 0%, 0) rotate(-32deg) scaleX(1.15);
+  }
+  65% {
+    opacity: 0.9;
+    transform: translate3d(18%, 18%, 0) rotate(-32deg) scaleX(1.05);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(38%, 38%, 0) rotate(-32deg) scaleX(0.4);
+  }
+}
+
+@keyframes battle-warrior-slash-b {
+  0% {
+    opacity: 0;
+    transform: translate3d(45%, -45%, 0) rotate(32deg) scaleX(0.25);
+  }
+  28% {
+    opacity: 1;
+    transform: translate3d(0%, 0%, 0) rotate(32deg) scaleX(1.15);
+  }
+  70% {
+    opacity: 0.85;
+    transform: translate3d(-18%, 18%, 0) rotate(32deg) scaleX(1.05);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-38%, 38%, 0) rotate(32deg) scaleX(0.4);
+  }
+}
+
+@keyframes battle-critical-pop {
+  0% {
+    transform: translate3d(-50%, 10px, 0) scale(0.55) rotate(-5deg);
+    opacity: 0;
+  }
+  22% {
+    transform: translate3d(-50%, -18px, 0) scale(1.28) rotate(3deg);
+    opacity: 1;
+  }
+  65% {
+    transform: translate3d(-50%, -46px, 0) scale(1.08) rotate(-1deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(-50%, -78px, 0) scale(0.92) rotate(0deg);
+    opacity: 0;
+  }
+}
+
+.animate-battle-slash-a {
+  animation: battle-warrior-slash-a 440ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-battle-slash-b {
+  animation: battle-warrior-slash-b 440ms 90ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-battle-critical {
+  animation: battle-critical-pop 1050ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* افکت ۲: پرتابه نورانی آبی/بنفش جادوگر و انفجار نوری برخورد */
+@keyframes battle-mage-orb-fly {
+  0% {
+    left: 24%;
+    top: var(--orb-start-y, 52%);
+    transform: translate(-50%, -50%) scale(0.55);
+    opacity: 0;
+  }
+  18% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.05);
+  }
+  85% {
+    left: 74%;
+    top: 52%;
+    transform: translate(-50%, -50%) scale(1.22);
+    opacity: 1;
+  }
+  100% {
+    left: 77%;
+    top: 52%;
+    transform: translate(-50%, -50%) scale(1.65);
+    opacity: 0;
+  }
+}
+
+@keyframes battle-mage-explosion {
+  0% {
+    transform: scale(0.25);
+    opacity: 0;
+  }
+  25% {
+    transform: scale(1.05);
+    opacity: 1;
+  }
+  65% {
+    transform: scale(1.45);
+    opacity: 0.72;
+  }
+  100% {
+    transform: scale(1.85);
+    opacity: 0;
+  }
+}
+
+.animate-battle-mage-orb {
+  animation: battle-mage-orb-fly 420ms cubic-bezier(0.25, 0.8, 0.4, 1) forwards;
+}
+
+.animate-battle-mage-explosion {
+  animation: battle-mage-explosion 520ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* افکت ۳: اسکن/هک سبز فسفری محقق از بالا به پایین */
+@keyframes battle-researcher-scanbeam {
+  0% {
+    top: -14%;
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    top: 108%;
+    opacity: 0;
+  }
+}
+
+@keyframes battle-researcher-overlay {
+  0% {
+    opacity: 0;
+  }
+  18% {
+    opacity: 1;
+  }
+  75% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.animate-battle-scanbeam {
+  animation: battle-researcher-scanbeam 680ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+.animate-battle-hack-overlay {
+  animation: battle-researcher-overlay 740ms ease-out forwards;
+}
+
+/* افکت ۴: سپر طلایی شیشه‌ای محافظ دور تیم بازیکن با محوشدگی تدریجی */
+@keyframes battle-guardian-shield {
+  0% {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  12% {
+    opacity: 1;
+    transform: scale(1.01);
+  }
+  30% {
+    opacity: 0.95;
+    transform: scale(1);
+  }
+  75% {
+    opacity: 0.88;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.02);
+  }
+}
+
+.animate-battle-guardian-shield {
+  animation: battle-guardian-shield 2400ms ease-in-out forwards;
+}
+
+@keyframes orientation-rotate-phone {
+  0%,
+  18% {
+    transform: rotate(0deg) scale(1);
+    opacity: 0.92;
+  }
+  45%,
+  72% {
+    transform: rotate(-90deg) scale(1.06);
+    opacity: 1;
+  }
+  90%,
+  100% {
+    transform: rotate(0deg) scale(1);
+    opacity: 0.92;
+  }
+}
+
+.animate-orientation-rotate-phone {
+  animation: orientation-rotate-phone 2.4s cubic-bezier(0.37, 0, 0.23, 1) infinite;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+@keyframes log-entry-fade-in {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -8px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.animate-log-fade-in {
+  animation: log-entry-fade-in 380ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes hud-hit-shake {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  16% {
+    transform: translate3d(-5px, 2px, 0);
+  }
+  32% {
+    transform: translate3d(5px, -2px, 0);
+  }
+  48% {
+    transform: translate3d(-4px, -1px, 0);
+  }
+  66% {
+    transform: translate3d(3px, 1px, 0);
+  }
+  84% {
+    transform: translate3d(-2px, 0, 0);
+  }
+}
+
+.animate-shake {
+  animation: hud-hit-shake 260ms cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+@keyframes battle-event-fade-in {
+  0% {
+    opacity: 0;
+    transform: translate3d(8px, 4px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.animate-fade-in {
+  animation: battle-event-fade-in 280ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes spotlight-finger-swipe {
+  0%,
+  100% {
+    transform: translate3d(-16px, 0, 0) rotate(-6deg);
+    opacity: 0.75;
+  }
+  50% {
+    transform: translate3d(16px, 0, 0) rotate(6deg);
+    opacity: 1;
+  }
+}
+
+@keyframes spotlight-pinch-left {
+  0%,
+  100% {
+    transform: translate3d(6px, 4px, 0) scale(0.92);
+  }
+  50% {
+    transform: translate3d(-10px, -6px, 0) scale(1.08);
+  }
+}
+
+@keyframes spotlight-pinch-right {
+  0%,
+  100% {
+    transform: translate3d(-6px, -4px, 0) scale(0.92);
+  }
+  50% {
+    transform: translate3d(10px, 6px, 0) scale(1.08);
+  }
+}
+
+.animate-spotlight-swipe {
+  animation: spotlight-finger-swipe 1.9s ease-in-out infinite;
+}
+
+.animate-spotlight-pinch-left {
+  animation: spotlight-pinch-left 1.9s ease-in-out infinite;
+}
+
+.animate-spotlight-pinch-right {
+  animation: spotlight-pinch-right 1.9s ease-in-out infinite;
+}
+
+@keyframes oracle-modal-backdrop-in {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes oracle-modal-panel-in {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes oracle-tab-enter-rtl-forward {
+  0% {
+    opacity: 0;
+    transform: translate3d(-12px, 0, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes oracle-tab-enter-rtl-backward {
+  0% {
+    opacity: 0;
+    transform: translate3d(12px, 0, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.animate-oracle-modal-backdrop {
+  animation: oracle-modal-backdrop-in 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-oracle-modal-panel {
+  animation: oracle-modal-panel-in 210ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-oracle-tab-forward {
+  animation: oracle-tab-enter-rtl-forward 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-oracle-tab-backward {
+  animation: oracle-tab-enter-rtl-backward 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  [class*="backdrop-blur"]:not([class*="backdrop-blur-none"]) {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+}
+
+[data-reduced-motion="on"] *,
+[data-reduced-motion="on"] *::before,
+[data-reduced-motion="on"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+}
+
+[data-reduced-motion="on"] [class*="backdrop-blur"]:not([class*="backdrop-blur-none"]) {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+/* Lock #2: Thermal / graphics / reduced-motion HUD backdrop-filter gate.
+ * When thermal preset !== 'high_quality', graphicsQuality !== 'high', or prefersReducedMotion is on,
+ * live blur is turned off and glass HUD surfaces switch to lightweight translucent rgba.
+ */
+[data-hud-blur="off"] [class*="backdrop-blur"]:not([class*="backdrop-blur-none"]) {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+[data-hud-blur="off"] [class*="backdrop-blur"]:not([class*="backdrop-blur-none"])[class*="bg-[#070d1c]"] {
+  background-color: rgba(7, 13, 28, 0.9) !important;
+}
+
+[data-hud-blur="off"] [class*="backdrop-blur"]:not([class*="backdrop-blur-none"])[class*="bg-slate-950/"] {
+  background-color: rgba(2, 6, 23, 0.88) !important;
+}
+
+[data-hud-blur="off"] [class*="backdrop-blur"]:not([class*="backdrop-blur-none"])[class*="bg-slate-900/"] {
+  background-color: rgba(15, 23, 42, 0.88) !important;
+}
+
+[data-hud-blur="off"] [class*="backdrop-blur"]:not([class*="backdrop-blur-none"])[class*="bg-[#060812]"] {
+  background-color: rgba(6, 8, 18, 0.92) !important;
+}
+
+[data-hud-blur="off"] [class*="backdrop-blur"]:not([class*="backdrop-blur-none"])[class*="bg-black/"] {
+  background-color: rgba(2, 6, 23, 0.72) !important;
+}
+
+/* Phase 47: Iran-Shahr Persian turquoise / lapis / antique-gold HUD palette & geometric motif.
+ * Strictly active ONLY when the player is on the Iran-Shahr planet (data-iranshahr-theme="active").
+ */
+[data-iranshahr-theme="active"] .iranshahr-hud-frame {
+  border-color: rgba(45, 212, 191, 0.42) !important;
+  box-shadow:
+    0 12px 32px rgba(5, 11, 24, 0.78),
+    inset 0 1px 0 rgba(251, 191, 36, 0.34),
+    inset 0 -1px 0 rgba(20, 184, 166, 0.25);
+  background-image:
+    linear-gradient(
+      90deg,
+      rgba(20, 184, 166, 0.14) 0%,
+      rgba(30, 58, 138, 0.16) 50%,
+      rgba(20, 184, 166, 0.14) 100%
+    );
+}
+
+.iranshahr-ornament-line {
+  background-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(20, 184, 166, 0.65) 20%,
+    rgba(251, 191, 36, 0.92) 50%,
+    rgba(20, 184, 166, 0.65) 80%,
+    transparent 100%
+  );
+}
+
+.iranshahr-tile-pattern {
+  background-image:
+    repeating-linear-gradient(
+      45deg,
+      rgba(45, 212, 191, 0.05) 0px,
+      rgba(45, 212, 191, 0.05) 1px,
+      transparent 1px,
+      transparent 18px
+    ),
+    repeating-linear-gradient(
+      -45deg,
+      rgba(251, 191, 36, 0.045) 0px,
+      rgba(251, 191, 36, 0.045) 1px,
+      transparent 1px,
+      transparent 18px
+    );
+}
+
+

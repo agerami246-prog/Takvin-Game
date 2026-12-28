@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <radialGradient id="bgGrad" cx="50%" cy="45%" r="65%">
+      <stop offset="0%" stop-color="#1e1b4b" />
+      <stop offset="60%" stop-color="#0f172a" />
+      <stop offset="100%" stop-color="#050814" />
+    </radialGradient>
+    <radialGradient id="planetGrad" cx="38%" cy="34%" r="62%">
+      <stop offset="0%" stop-color="#fde047" />
+      <stop offset="45%" stop-color="#f59e0b" />
+      <stop offset="85%" stop-color="#b45309" />
+      <stop offset="100%" stop-color="#78350f" />
+    </radialGradient>
+    <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.95" />
+      <stop offset="50%" stop-color="#fbbf24" stop-opacity="0.9" />
+      <stop offset="100%" stop-color="#a855f7" stop-opacity="0.95" />
+    </linearGradient>
+  </defs>
+
+  <rect width="512" height="512" rx="112" fill="url(#bgGrad)" />
+
+  <circle cx="118" cy="116" r="4" fill="#fde047" opacity="0.85" />
+  <circle cx="398" cy="108" r="5" fill="#38bdf8" opacity="0.9" />
+  <circle cx="412" cy="378" r="4" fill="#f472b6" opacity="0.8" />
+  <circle cx="104" cy="392" r="3.5" fill="#a7f3d0" opacity="0.85" />
+
+  <ellipse
+    cx="256"
+    cy="262"
+    rx="178"
+    ry="56"
+    fill="none"
+    stroke="url(#ringGrad)"
+    stroke-width="18"
+    transform="rotate(-22 256 262)"
+    opacity="0.55"
+  />
+
+  <circle cx="256" cy="256" r="112" fill="url(#planetGrad)" />
+
+  <path
+    d="M150 286 A178 56 0 0 0 362 238"
+    fill="none"
+    stroke="url(#ringGrad)"
+    stroke-width="20"
+    stroke-linecap="round"
+    transform="rotate(-22 256 262)"
+  />
+</svg>
