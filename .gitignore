@@ -1,0 +1,11 @@
+node_modules/
+build/
+dist/
+coverage/
+.DS_Store
+*.log
+.env*
+!.env.example
+.takvin-ai-keys/
+*.ed25519.key
+takvin-ai-eval-report.json

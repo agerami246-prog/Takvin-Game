@@ -1,0 +1,469 @@
+{
+  "entities": {
+    "PlanetResources": {
+      "title": "PlanetResources",
+      "description": "The four core resource values for a planet.",
+      "type": "object",
+      "properties": {
+        "energy": { "type": "number", "description": "Current or cap/rate for energy." },
+        "population": { "type": "number", "description": "Current or cap/rate for population." },
+        "power": { "type": "number", "description": "Current or cap/rate for power." },
+        "wisdom": { "type": "number", "description": "Current or cap/rate for wisdom." }
+      },
+      "required": ["energy", "population", "power", "wisdom"]
+    },
+    "PlanetState": {
+      "title": "PlanetState",
+      "description": "State of the player's planet and its active law seed.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "race": { "type": "string", "minLength": 1, "maxLength": 160, "description": "Selected primary race of the planet." },
+        "seedId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "description": "Concrete seed ID (seed_1..seed_100 or legacy seed ID)."
+        },
+        "selectedSeedId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "description": "Selected seed ID (seed_1..seed_100, legacy seed ID, or random)."
+        },
+        "stage": {
+          "type": "string",
+          "enum": ["nebula", "molten", "primordial", "living", "civilized", "ascended"]
+        },
+        "level": { "type": "integer" },
+        "knowledgeLevel": { "type": "integer" },
+        "era": { "type": "integer" },
+        "year": { "type": "integer", "description": "Current simulated year on the planet." },
+        "stability": { "type": "integer" },
+        "resources": { "type": "object", "$ref": "#/entities/PlanetResources" },
+        "resourceCaps": { "type": "object", "$ref": "#/entities/PlanetResources" },
+        "generationRates": { "type": "object", "$ref": "#/entities/PlanetResources" }
+      },
+      "required": [
+        "id",
+        "name",
+        "race",
+        "seedId",
+        "selectedSeedId",
+        "stage",
+        "level",
+        "knowledgeLevel",
+        "era",
+        "year",
+        "stability",
+        "resources",
+        "resourceCaps",
+        "generationRates"
+      ]
+    },
+    "Hero": {
+      "title": "Hero",
+      "description": "A generated hero bound to a planet's law seed and knowledge level.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "race": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "heroClass": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "role": { "type": "string", "enum": ["researcher", "warrior", "mage", "guardian"] },
+        "level": { "type": "integer" },
+        "maxLevel": { "type": "integer" },
+        "xp": { "type": "integer" },
+        "upgradeStartedAt": { "type": "integer" },
+        "upgradeEndsAt": { "type": "integer" },
+        "power": { "type": "integer" },
+        "age": { "type": "integer", "description": "Current age of the hero in simulated years." },
+        "ability": { "type": "string", "minLength": 1, "maxLength": 300, "description": "Special ability of the hero." },
+        "rarity": { "type": "string", "enum": ["common", "rare", "epic", "legendary", "mythic"] },
+        "seedId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "description": "Concrete seed ID of the hero (seed_1..seed_100 or legacy seed ID)."
+        },
+        "knowledgeLevelAtCreation": { "type": "integer" },
+        "eraAtCreation": { "type": "integer" },
+        "backstory": { "type": "string", "maxLength": 900 },
+        "unlockedSkills": { "type": "array", "description": "Unlocked skill IDs for this hero." },
+        "createdAt": { "type": "string", "format": "date-time", "maxLength": 100 }
+      },
+      "required": [
+        "id",
+        "name",
+        "title",
+        "race",
+        "heroClass",
+        "power",
+        "age",
+        "ability",
+        "rarity",
+        "seedId",
+        "knowledgeLevelAtCreation",
+        "createdAt"
+      ]
+    },
+    "Colony": {
+      "title": "Colony",
+      "description": "A colonized celestial body in the solar system that boosts planet production rates.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "enum": ["moon", "mars", "venus"] },
+        "name": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "energyRateBonus": { "type": "integer" },
+        "populationRateBonus": { "type": "integer" },
+        "colonizedAt": { "type": "string", "format": "date-time", "maxLength": 100 }
+      },
+      "required": ["id", "name", "energyRateBonus", "populationRateBonus", "colonizedAt"]
+    },
+    "HistoryEntry": {
+      "title": "HistoryEntry",
+      "description": "A chronological historical chronicle entry for hero births, deaths, colonizations, famines, and crises.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "year": { "type": "integer" },
+        "category": { "type": "string", "enum": ["hero_birth", "hero_death", "colonization", "crisis", "famine"] },
+        "title": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "message": { "type": "string", "minLength": 1, "maxLength": 800 },
+        "isMajor": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time", "maxLength": 100 }
+      },
+      "required": ["id", "year", "category", "title", "message", "isMajor", "createdAt"]
+    },
+    "OwnedPlanet": {
+      "title": "OwnedPlanet",
+      "description": "Individual planet state stored in the planets subcollection under a player's gameSave document.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "saveId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "race": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "seedId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "isHome": { "type": "boolean" },
+        "level": { "type": "integer" },
+        "knowledgeLevel": { "type": "integer" },
+        "era": { "type": "integer" },
+        "year": { "type": "integer" },
+        "stability": { "type": "integer" },
+        "resources": { "type": "object", "$ref": "#/entities/PlanetResources" },
+        "resourceCaps": { "type": "object", "$ref": "#/entities/PlanetResources" },
+        "generationRates": { "type": "object", "$ref": "#/entities/PlanetResources" },
+        "villageSoldiers": { "type": "integer" },
+        "houseUpgradeLevel": { "type": "integer" },
+        "villagePlots": { "type": "array" },
+        "citiesStatus": { "type": "object" },
+        "nativeRaceSoldiers": { "type": "object" },
+        "colonizedAt": { "type": "string", "format": "date-time", "maxLength": 100 },
+        "updatedAt": { "type": "string", "format": "date-time", "maxLength": 100 }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "saveId",
+        "name",
+        "race",
+        "seedId",
+        "level",
+        "knowledgeLevel",
+        "era",
+        "year",
+        "stability",
+        "resources",
+        "resourceCaps",
+        "generationRates"
+      ]
+    },
+    "DailyQuestCounters": {
+      "title": "DailyQuestCounters",
+      "description": "UTC daily action counters for builds, battles, and event card swipes.",
+      "type": "object",
+      "properties": {
+        "builds": { "type": "integer", "description": "Number of buildings constructed or upgraded today (UTC)." },
+        "battles": { "type": "integer", "description": "Number of battle or dungeon victories today (UTC)." },
+        "cardSwipes": { "type": "integer", "description": "Number of event card decisions made today (UTC)." }
+      },
+      "required": ["builds", "battles", "cardSwipes"]
+    },
+    "PersistedDailyQuestsProgress": {
+      "title": "PersistedDailyQuestsProgress",
+      "description": "Canonical UTC date-keyed daily quest progress, claim status, baseline cleared dungeons, and daily counters (schema v2).",
+      "type": "object",
+      "properties": {
+        "dateKey": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "description": "UTC date key in YYYY-MM-DD format."
+        },
+        "claimedIds": {
+          "type": "array",
+          "description": "Unique daily quest IDs claimed on this UTC date (max 20)."
+        },
+        "baselineClearedDungeons": {
+          "type": "integer",
+          "description": "Baseline count of cleared dungeons at the start of the UTC day."
+        },
+        "dailyCounters": {
+          "type": "object",
+          "$ref": "#/entities/DailyQuestCounters",
+          "description": "Optional UTC daily counters for builds, battles, and card swipes."
+        },
+        "updatedAt": { "type": "string", "format": "date-time", "maxLength": 100 }
+      },
+      "required": ["dateKey", "claimedIds", "baselineClearedDungeons", "updatedAt"]
+    },
+    "GameSave": {
+      "title": "GameSave",
+      "description": "Persistent save document for Takvin: Planet Architect containing planet state, diamonds, daily quests, hero roster, colonies, and historical chronicle.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "schemaVersion": { "type": "integer", "description": "Schema version of the GameSave document (current: 2; valid range 1 to 1000)." },
+        "saveRevision": { "type": "integer", "description": "Monotonically increasing revision number for stale-write prevention and sync conflict resolution." },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 60, "description": "Player display name." },
+        "title": { "type": "string", "minLength": 1, "maxLength": 60, "description": "Player cosmic title." },
+        "clanId": { "type": ["string", "null"], "maxLength": 64, "description": "Joined clan ID if any, or null." },
+        "activePlanetId": { "type": "string", "minLength": 1, "maxLength": 128, "description": "Currently selected planet ID in the player's empire (default: home_planet)." },
+        "playerLevel": { "type": "integer", "description": "Current player commander level (starts at 1)." },
+        "playerXp": { "type": "integer", "description": "Current player XP within the active level." },
+        "questPoints": { "type": "integer", "description": "Accumulated daily quest reward score persisted in Firestore." },
+        "gold": { "type": "integer", "description": "Gold coin currency balance earned from population and battles." },
+        "diamonds": { "type": "integer", "description": "Premium diamond currency balance." },
+        "battleEnergy": { "type": "integer", "description": "Current battle energy (0 to 20)." },
+        "battleEnergyUpdatedAt": { "type": "integer", "description": "Timestamp (ms) of last battle energy update." },
+        "dailyQuests": { "type": "object", "description": "Deprecated v0/v1 daily quests state retained for backward compatibility until v2 UI cutover." },
+        "dailyQuestsProgress": { "type": "object", "$ref": "#/entities/PersistedDailyQuestsProgress", "description": "Canonical UTC date-keyed (YYYY-MM-DD) daily quests claim status and counters (schema v2)." },
+        "planetUpgrades": { "type": "object", "description": "Workshop machine levels across home planet and colonies." },
+        "hasSpaceship": { "type": "boolean", "description": "Whether the Galactic Spaceship has been built." },
+        "conqueredPlanets": { "type": "array", "description": "IDs of planets conquered in the Galaxy Conquest Map." },
+        "clearedDungeons": { "type": "array", "description": "IDs of conquered dungeons persisted across sessions." },
+        "dungeonProgress": { "type": "object", "description": "Highest cleared guardian floor per dungeon ID." },
+        "heroRelics": { "type": "array", "description": "Ancient dungeon relics unlocked for heroes." },
+        "tamedBeasts": { "type": "array", "description": "Wild and mythical beasts tamed as hero companions." },
+        "unlockedHellLayer": { "type": "integer", "description": "Highest unlocked Hell layer (1 to 8)." },
+        "currentHellLayer": { "type": "integer", "description": "Currently active Hell layer (1 to 8)." },
+        "clearedHellLayers": { "type": "array", "description": "Layer numbers (1 to 8) conquered in the Hell abyss." },
+        "tutorialCompleted": { "type": "boolean", "description": "Whether the player has completed the onboarding tutorial." },
+        "villageSoldiers": { "type": "integer", "description": "Trained home village soldiers count." },
+        "houseUpgradeLevel": { "type": "integer", "description": "Home village housing upgrade level." },
+        "villagePlots": { "type": "array", "description": "Built structures on home village plots." },
+        "nativeCityStatuses": { "type": "object", "description": "Deprecated v0/v1 alias migrated into citiesStatus in schema v2." },
+        "citiesStatus": { "type": "object", "description": "Canonical persistent diplomatic or conquest statuses (allied/conquered) for native cities on the planet." },
+        "nativeRaceSoldiers": { "type": "object", "description": "Count of trained soldiers per absorbed native race city ID." },
+        "comprehendedDaos": { "type": "object", "description": "Comprehension percentages (10 to 100) for Dao laws keyed by daoId (dao_1..dao_3000)." },
+        "planet": { "type": "object", "$ref": "#/entities/PlanetState" },
+        "heroes": { "type": "array" },
+        "colonies": { "type": "array" },
+        "history": { "type": "array" },
+        "activityLogs": { "type": "array", "description": "Recent 20 resource change and card outcome logs." },
+        "totalActions": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time", "maxLength": 100 },
+        "updatedAt": { "type": "string", "format": "date-time", "maxLength": 100 }
+      },
+      "required": ["id", "ownerId", "planet", "heroes", "colonies", "history", "totalActions", "createdAt", "updatedAt"]
+    },
+    "GameSaveBackup": {
+      "title": "GameSaveBackup",
+      "description": "Manual Cloud Firestore backup snapshot of a player's GameSave and owned planets.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "saveId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "planetName": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "year": { "type": "integer" },
+        "era": { "type": "integer" },
+        "playerLevel": { "type": "integer" },
+        "heroesCount": { "type": "integer" },
+        "gold": { "type": "integer" },
+        "diamonds": { "type": "integer" },
+        "backedUpAt": { "type": "string", "format": "date-time", "maxLength": 100 },
+        "saveData": { "type": "object", "$ref": "#/entities/GameSave" },
+        "ownedPlanets": { "type": "object", "description": "Snapshot map of all owned planets keyed by planet ID." }
+      },
+      "required": [
+        "id",
+        "saveId",
+        "ownerId",
+        "planetName",
+        "year",
+        "era",
+        "heroesCount",
+        "gold",
+        "diamonds",
+        "backedUpAt",
+        "saveData"
+      ]
+    },
+    "PublicPlanetProfile": {
+      "title": "PublicPlanetProfile",
+      "description": "Public, non-sensitive PvP projection of a player's planet used for matchmaking without exposing private GameSave documents.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "saveId": { "type": "string", "minLength": 6, "maxLength": 133, "pattern": "^save_[a-zA-Z0-9_\\-]+$" },
+        "ownerName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "planetName": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "race": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "seedId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "era": { "type": "integer" },
+        "resources": { "type": "object", "$ref": "#/entities/PlanetResources" },
+        "heroesPower": { "type": "integer" },
+        "heroesCount": { "type": "integer" },
+        "diamonds": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time", "maxLength": 100 }
+      },
+      "required": [
+        "uid",
+        "saveId",
+        "ownerName",
+        "planetName",
+        "race",
+        "seedId",
+        "era",
+        "resources",
+        "heroesPower",
+        "heroesCount",
+        "diamonds",
+        "updatedAt"
+      ]
+    },
+    "Coupon": {
+      "title": "Coupon",
+      "description": "Deterministic store discount coupon (GAME-PRIZE-50-{uid}) earned once per player upon reaching Grand Master rank.",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "minLength": 15, "maxLength": 144, "pattern": "^GAME-PRIZE-50-[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "saveId": { "type": "string", "minLength": 6, "maxLength": 133, "pattern": "^save_[a-zA-Z0-9_\\-]+$" },
+        "discountPercent": { "type": "integer" },
+        "rankTitle": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "isUsed": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time", "maxLength": 100 }
+      },
+      "required": [
+        "code",
+        "ownerId",
+        "saveId",
+        "discountPercent",
+        "rankTitle",
+        "isUsed",
+        "createdAt"
+      ]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Player profile storing display name, cosmic title, civilization power, and active clan membership.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "clanId": { "type": ["string", "null"], "maxLength": 64 },
+        "planetName": { "type": "string", "maxLength": 160 },
+        "totalPower": { "type": "integer", "description": "Total civilization power (0 to 1000000000000)." },
+        "createdAt": { "type": "string", "format": "date-time", "maxLength": 100 },
+        "updatedAt": { "type": "string", "format": "date-time", "maxLength": 100 }
+      },
+      "required": ["uid", "displayName", "title", "updatedAt"]
+    },
+    "Clan": {
+      "title": "Clan",
+      "description": "An alliance of players with custom name, tag, and invite code.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 4, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "inviteCode": { "type": "string", "minLength": 4, "maxLength": 64, "pattern": "^[A-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "tag": { "type": "string", "minLength": 2, "maxLength": 8 },
+        "leaderId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "description": { "type": "string", "maxLength": 240 },
+        "createdAt": { "type": "string", "format": "date-time", "maxLength": 100 },
+        "updatedAt": { "type": "string", "format": "date-time", "maxLength": 100 }
+      },
+      "required": ["id", "inviteCode", "name", "tag", "leaderId", "createdAt", "updatedAt"]
+    },
+    "ClanMember": {
+      "title": "ClanMember",
+      "description": "Live member state inside a clan including civilization power and role.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "clanId": { "type": "string", "minLength": 4, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "planetName": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "power": { "type": "integer" },
+        "role": { "type": "string", "enum": ["leader", "member"] },
+        "joinedAt": { "type": "string", "format": "date-time", "maxLength": 100 },
+        "updatedAt": { "type": "string", "format": "date-time", "maxLength": 100 }
+      },
+      "required": ["uid", "clanId", "displayName", "title", "planetName", "power", "role", "joinedAt", "updatedAt"]
+    },
+    "ClanMessage": {
+      "title": "ClanMessage",
+      "description": "Real-time chat message sent inside a clan.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "clanId": { "type": "string", "minLength": 4, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "senderTitle": { "type": "string", "maxLength": 60 },
+        "text": { "type": "string", "minLength": 1, "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time", "maxLength": 100 },
+        "createdAtMs": { "type": "integer" }
+      },
+      "required": ["id", "clanId", "senderId", "senderName", "senderTitle", "text", "createdAt", "createdAtMs"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Stores each player's display name, cosmic title, and clan membership reference."
+    },
+    "/publicPlanets/{userId}": {
+      "schema": { "$ref": "#/entities/PublicPlanetProfile" },
+      "description": "Stores public, non-sensitive PvP planet summaries for Battle Arena matchmaking while keeping full gameSaves strictly private."
+    },
+    "/gameSaves/{saveId}": {
+      "schema": { "$ref": "#/entities/GameSave" },
+      "description": "Stores each player's private saved planet state and generated hero roster."
+    },
+    "/gameSaves/{saveId}/planets/{planetId}": {
+      "schema": { "$ref": "#/entities/OwnedPlanet" },
+      "description": "Stores each owned/conquered/colonized planet's independent 3D ecosystem, resources, buildings, and native city diplomacy."
+    },
+    "/gameSaves/{saveId}/backups/{backupId}": {
+      "schema": { "$ref": "#/entities/GameSaveBackup" },
+      "description": "Stores manual Cloud Firestore backup snapshots created by the player from Settings."
+    },
+    "/coupons/{couponId}": {
+      "schema": { "$ref": "#/entities/Coupon" },
+      "description": "Stores unique store discount coupons unlocked by players reaching Grand Master rank."
+    },
+    "/clans/{clanId}": {
+      "schema": { "$ref": "#/entities/Clan" },
+      "description": "Stores player clans (alliances) indexed by invite code."
+    },
+    "/clans/{clanId}/members/{memberId}": {
+      "schema": { "$ref": "#/entities/ClanMember" },
+      "description": "Stores live member profiles and civilization power within a clan."
+    },
+    "/clans/{clanId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ClanMessage" },
+      "description": "Stores real-time clan chat messages."
+    }
+  }
+}

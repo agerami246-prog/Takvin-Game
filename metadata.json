@@ -1,0 +1,6 @@
+{
+  "name": "تکوین: معمار سیارات",
+  "description": "بازی استراتژیک و تکاملی تکوین: معمار سیارات — خلق جهان‌ها، مدیریت انرژی و جمعیت و پرورش قهرمانان بر پایه بذرهای قانون.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

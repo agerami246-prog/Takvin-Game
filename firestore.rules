@@ -1,0 +1,559 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string
+        && id.size() >= 1
+        && id.size() <= 128
+        && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isClanMember(clanId) {
+      return isSignedIn()
+        && exists(/databases/$(database)/documents/clans/$(clanId)/members/$(request.auth.uid));
+    }
+
+    function isValidUserProfile(userId) {
+      let data = incoming();
+      return data.keys().hasAll(['uid', 'displayName', 'title', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'title', 'clanId', 'planetName', 'totalPower', 'createdAt', 'updatedAt'])
+        && data.uid == userId
+        && data.uid == request.auth.uid
+        && data.displayName is string
+        && data.displayName.size() >= 1
+        && data.displayName.size() <= 60
+        && data.title is string
+        && data.title.size() >= 1
+        && data.title.size() <= 60
+        && (!('clanId' in data) || data.clanId == null || (data.clanId is string && data.clanId.size() <= 64 && (data.clanId.size() == 0 || isValidId(data.clanId))))
+        && (!('planetName' in data) || (data.planetName is string && data.planetName.size() <= 160))
+        && (!('totalPower' in data) || (data.totalPower is int && data.totalPower >= 0 && data.totalPower <= 1000000000000))
+        && (!('createdAt' in data) || (data.createdAt is string && data.createdAt.size() >= 1 && data.createdAt.size() <= 100))
+        && data.updatedAt is string
+        && data.updatedAt.size() >= 1
+        && data.updatedAt.size() <= 100;
+    }
+
+    function isValidClan(clanId) {
+      let data = incoming();
+      return clanId.size() >= 4
+        && clanId.size() <= 64
+        && clanId.matches('^[A-Z0-9_\\-]+$')
+        && data.keys().hasAll(['id', 'inviteCode', 'name', 'tag', 'leaderId', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'inviteCode', 'name', 'tag', 'leaderId', 'description', 'createdAt', 'updatedAt'])
+        && data.id == clanId
+        && data.inviteCode == clanId
+        && data.name is string
+        && data.name.size() >= 2
+        && data.name.size() <= 60
+        && data.tag is string
+        && data.tag.size() >= 2
+        && data.tag.size() <= 8
+        && data.leaderId is string
+        && isValidId(data.leaderId)
+        && (!('description' in data) || (data.description is string && data.description.size() <= 240))
+        && data.createdAt is string
+        && data.createdAt.size() >= 1
+        && data.createdAt.size() <= 100
+        && data.updatedAt is string
+        && data.updatedAt.size() >= 1
+        && data.updatedAt.size() <= 100;
+    }
+
+    function isValidClanMember(clanId, memberId) {
+      let data = incoming();
+      return data.keys().hasAll(['uid', 'clanId', 'displayName', 'title', 'planetName', 'power', 'role', 'joinedAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'clanId', 'displayName', 'title', 'planetName', 'power', 'role', 'joinedAt', 'updatedAt'])
+        && data.uid == memberId
+        && data.clanId == clanId
+        && data.displayName is string
+        && data.displayName.size() >= 1
+        && data.displayName.size() <= 60
+        && data.title is string
+        && data.title.size() >= 1
+        && data.title.size() <= 60
+        && data.planetName is string
+        && data.planetName.size() >= 1
+        && data.planetName.size() <= 160
+        && data.power is int
+        && data.power >= 0
+        && data.power <= 1000000000000
+        && data.role in ['leader', 'member']
+        && data.joinedAt is string
+        && data.joinedAt.size() >= 1
+        && data.joinedAt.size() <= 100
+        && data.updatedAt is string
+        && data.updatedAt.size() >= 1
+        && data.updatedAt.size() <= 100;
+    }
+
+    function isValidClanMessage(clanId, messageId) {
+      let data = incoming();
+      return data.keys().hasAll(['id', 'clanId', 'senderId', 'senderName', 'senderTitle', 'text', 'createdAt', 'createdAtMs'])
+        && data.keys().hasOnly(['id', 'clanId', 'senderId', 'senderName', 'senderTitle', 'text', 'createdAt', 'createdAtMs'])
+        && data.id == messageId
+        && data.clanId == clanId
+        && data.senderId == request.auth.uid
+        && data.senderName is string
+        && data.senderName.size() >= 1
+        && data.senderName.size() <= 60
+        && data.senderTitle is string
+        && data.senderTitle.size() >= 0
+        && data.senderTitle.size() <= 60
+        && data.text is string
+        && data.text.size() >= 1
+        && data.text.size() <= 400
+        && data.createdAt is string
+        && data.createdAt.size() >= 1
+        && data.createdAt.size() <= 100
+        && data.createdAtMs is int
+        && data.createdAtMs >= 0;
+    }
+
+    function isOwnerBySaveId(saveId) {
+      return isSignedIn() && saveId == 'save_' + request.auth.uid;
+    }
+
+    function isValidGameSaveCore() {
+      let data = incoming();
+      return data.updatedAt is string
+        && data.updatedAt.size() >= 1
+        && data.updatedAt.size() <= 100
+        && (!('createdAt' in data) || (data.createdAt is string && data.createdAt.size() >= 1 && data.createdAt.size() <= 100))
+        && (!('schemaVersion' in data) || (data.schemaVersion is int && data.schemaVersion >= 1 && data.schemaVersion <= 1000))
+        && (!('saveRevision' in data) || (data.saveRevision is int && data.saveRevision >= 0))
+        && (!('gold' in data) || (data.gold is int && data.gold >= 0))
+        && (!('diamonds' in data) || (data.diamonds is int && data.diamonds >= 0))
+        && (!('playerLevel' in data) || (data.playerLevel is int && data.playerLevel >= 1))
+        && (!('playerXp' in data) || (data.playerXp is int && data.playerXp >= 0))
+        && (!('battleEnergy' in data) || (data.battleEnergy is int && data.battleEnergy >= 0 && data.battleEnergy <= 20));
+    }
+
+    function isValidPublicPlanet(userId) {
+      let data = incoming();
+      return data.keys().hasAll([
+          'uid',
+          'saveId',
+          'ownerName',
+          'planetName',
+          'race',
+          'seedId',
+          'era',
+          'resources',
+          'heroesPower',
+          'heroesCount',
+          'diamonds',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid',
+          'saveId',
+          'ownerName',
+          'planetName',
+          'race',
+          'seedId',
+          'era',
+          'resources',
+          'heroesPower',
+          'heroesCount',
+          'diamonds',
+          'updatedAt'
+        ])
+        && data.uid == userId
+        && data.uid == request.auth.uid
+        && data.saveId == 'save_' + userId
+        && data.ownerName is string
+        && data.ownerName.size() >= 1
+        && data.ownerName.size() <= 60
+        && data.planetName is string
+        && data.planetName.size() >= 1
+        && data.planetName.size() <= 160
+        && data.race is string
+        && data.race.size() >= 1
+        && data.race.size() <= 160
+        && data.seedId is string
+        && data.seedId.size() >= 1
+        && data.seedId.size() <= 64
+        && data.era is int
+        && data.era >= 1
+        && data.resources is map
+        && data.resources.keys().hasAll(['energy', 'population', 'power', 'wisdom'])
+        && data.resources.keys().hasOnly(['energy', 'population', 'power', 'wisdom'])
+        && data.resources.energy is int && data.resources.energy >= 0
+        && data.resources.population is int && data.resources.population >= 0
+        && data.resources.power is int && data.resources.power >= 0
+        && data.resources.wisdom is int && data.resources.wisdom >= 0
+        && data.heroesPower is int
+        && data.heroesPower >= 0
+        && data.heroesPower <= 1000000000000
+        && data.heroesCount is int
+        && data.heroesCount >= 0
+        && data.heroesCount <= 100
+        && data.diamonds is int
+        && data.diamonds >= 0
+        && data.updatedAt is string
+        && data.updatedAt.size() >= 1
+        && data.updatedAt.size() <= 100;
+    }
+
+    function isValidCoupon(couponId) {
+      let data = incoming();
+      return data.keys().hasAll([
+          'code',
+          'ownerId',
+          'saveId',
+          'discountPercent',
+          'rankTitle',
+          'isUsed',
+          'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'code',
+          'ownerId',
+          'saveId',
+          'discountPercent',
+          'rankTitle',
+          'isUsed',
+          'createdAt'
+        ])
+        && data.code is string
+        && data.code == couponId
+        && data.ownerId is string
+        && data.ownerId == request.auth.uid
+        && data.saveId is string
+        && data.saveId == 'save_' + request.auth.uid
+        && data.discountPercent is int
+        && data.discountPercent == 50
+        && data.rankTitle is string
+        && data.rankTitle.size() >= 1
+        && data.rankTitle.size() <= 64
+        && data.isUsed is bool
+        && data.isUsed == false
+        && data.createdAt is string
+        && data.createdAt.size() >= 1
+        && data.createdAt.size() <= 100;
+    }
+
+    function isValidBackupId(backupId) {
+      return backupId is string
+        && backupId.size() >= 1
+        && backupId.size() <= 64
+        && backupId.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidBackupPayload(saveId, backupId) {
+      let data = request.resource.data;
+      return data.keys().hasAll([
+          'id',
+          'saveId',
+          'ownerId',
+          'planetName',
+          'year',
+          'era',
+          'heroesCount',
+          'gold',
+          'diamonds',
+          'backedUpAt',
+          'saveData'
+        ])
+        && data.id == backupId
+        && data.saveId == saveId
+        && data.ownerId == request.auth.uid
+        && data.planetName is string
+        && data.planetName.size() >= 1
+        && data.planetName.size() <= 160
+        && data.backedUpAt is string
+        && data.backedUpAt.size() >= 1
+        && data.backedUpAt.size() <= 100
+        && data.year is int
+        && data.year >= 1
+        && data.era is int
+        && data.era >= 1
+        && data.heroesCount is int
+        && data.heroesCount >= 0
+        && data.heroesCount <= 100
+        && data.gold is int
+        && data.gold >= 0
+        && data.diamonds is int
+        && data.diamonds >= 0
+        && data.saveData is map;
+    }
+
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+      allow list: if false;
+      allow create: if isSignedIn()
+        && isValidId(userId)
+        && request.auth.uid == userId
+        && isValidUserProfile(userId);
+      allow update: if isSignedIn()
+        && isValidId(userId)
+        && request.auth.uid == userId
+        && isValidUserProfile(userId)
+        && incoming().uid == existing().uid
+        && (!('createdAt' in existing()) || ('createdAt' in incoming() && incoming().createdAt == existing().createdAt));
+      allow delete: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+    }
+
+    match /publicPlanets/{userId} {
+      allow read: if isSignedIn();
+      allow create, update: if isSignedIn()
+        && isValidId(userId)
+        && request.auth.uid == userId
+        && isValidPublicPlanet(userId);
+      allow delete: if isSignedIn()
+        && isValidId(userId)
+        && request.auth.uid == userId;
+    }
+
+    match /clans/{clanId} {
+      allow get: if isSignedIn() && isValidId(clanId);
+      allow list: if false;
+      allow create: if isSignedIn()
+        && isValidId(clanId)
+        && isValidClan(clanId)
+        && incoming().leaderId == request.auth.uid
+        && existsAfter(/databases/$(database)/documents/clans/$(clanId)/members/$(request.auth.uid));
+      allow update: if isSignedIn()
+        && isValidId(clanId)
+        && isValidClan(clanId)
+        && existing().leaderId == request.auth.uid
+        && incoming().id == existing().id
+        && incoming().inviteCode == existing().inviteCode
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'tag', 'description', 'leaderId', 'updatedAt'])
+        && (
+          incoming().leaderId == existing().leaderId
+          || (
+            exists(/databases/$(database)/documents/clans/$(clanId)/members/$(incoming().leaderId))
+            && getAfter(/databases/$(database)/documents/clans/$(clanId)/members/$(incoming().leaderId)).data.role == 'leader'
+          )
+        );
+      allow delete: if isSignedIn()
+        && isValidId(clanId)
+        && existing().leaderId == request.auth.uid;
+
+      match /members/{memberId} {
+        allow get: if isSignedIn()
+          && isValidId(clanId)
+          && isValidId(memberId)
+          && (memberId == request.auth.uid || isClanMember(clanId));
+        allow list: if isSignedIn() && isClanMember(clanId);
+        allow create: if isSignedIn()
+          && isValidId(clanId)
+          && isValidId(memberId)
+          && memberId == request.auth.uid
+          && isValidClanMember(clanId, memberId)
+          && (
+            exists(/databases/$(database)/documents/clans/$(clanId))
+            || existsAfter(/databases/$(database)/documents/clans/$(clanId))
+          )
+          && (
+            incoming().role == 'member'
+            || (
+              incoming().role == 'leader'
+              && getAfter(/databases/$(database)/documents/clans/$(clanId)).data.leaderId == request.auth.uid
+            )
+          );
+        allow update: if isSignedIn()
+          && isValidId(clanId)
+          && isValidId(memberId)
+          && isValidClanMember(clanId, memberId)
+          && incoming().uid == existing().uid
+          && incoming().clanId == existing().clanId
+          && incoming().joinedAt == existing().joinedAt
+          && (
+            (
+              memberId == request.auth.uid
+              && incoming().role == existing().role
+              && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'title', 'planetName', 'power', 'updatedAt'])
+            )
+            || (
+              exists(/databases/$(database)/documents/clans/$(clanId))
+              && get(/databases/$(database)/documents/clans/$(clanId)).data.leaderId == request.auth.uid
+              && incoming().diff(existing()).affectedKeys().hasOnly(['role', 'updatedAt'])
+            )
+          );
+        allow delete: if isSignedIn()
+          && isValidId(clanId)
+          && isValidId(memberId)
+          && (
+            (
+              memberId == request.auth.uid
+              && (
+                existing().role != 'leader'
+                || !existsAfter(/databases/$(database)/documents/clans/$(clanId))
+                || getAfter(/databases/$(database)/documents/clans/$(clanId)).data.leaderId != request.auth.uid
+              )
+            )
+            || (
+              memberId != request.auth.uid
+              && exists(/databases/$(database)/documents/clans/$(clanId))
+              && get(/databases/$(database)/documents/clans/$(clanId)).data.leaderId == request.auth.uid
+            )
+          );
+      }
+
+      match /messages/{messageId} {
+        allow get: if isSignedIn() && isValidId(clanId) && isValidId(messageId) && isClanMember(clanId);
+        allow list: if isSignedIn() && isClanMember(clanId);
+        allow create: if isSignedIn()
+          && isValidId(clanId)
+          && isValidId(messageId)
+          && isClanMember(clanId)
+          && isValidClanMessage(clanId, messageId);
+        allow update: if false;
+        allow delete: if isSignedIn()
+          && isValidId(clanId)
+          && isValidId(messageId)
+          && (
+            existing().senderId == request.auth.uid
+            || (
+              exists(/databases/$(database)/documents/clans/$(clanId))
+              && get(/databases/$(database)/documents/clans/$(clanId)).data.leaderId == request.auth.uid
+            )
+          );
+      }
+    }
+
+    match /gameSaves/{saveId} {
+      allow get: if isSignedIn()
+        && isValidId(saveId)
+        && (
+          isOwnerBySaveId(saveId)
+          || (resource != null && resource.data.ownerId == request.auth.uid)
+        );
+
+      allow list: if isSignedIn()
+        && (
+          isOwnerBySaveId(saveId)
+          || resource.data.ownerId == request.auth.uid
+        );
+
+      allow create: if isSignedIn()
+        && isValidId(saveId)
+        && isOwnerBySaveId(saveId)
+        && incoming().ownerId == request.auth.uid
+        && incoming().id == saveId
+        && isValidGameSaveCore();
+
+      allow update: if isSignedIn()
+        && isValidId(saveId)
+        && isOwnerBySaveId(saveId)
+        && existing().ownerId == request.auth.uid
+        && incoming().ownerId == existing().ownerId
+        && incoming().id == existing().id
+        && isValidGameSaveCore()
+        && (!('saveRevision' in existing()) || !('saveRevision' in incoming()) || incoming().saveRevision >= existing().saveRevision);
+
+      allow delete: if isSignedIn()
+        && isValidId(saveId)
+        && isOwnerBySaveId(saveId)
+        && existing().ownerId == request.auth.uid;
+
+      match /planets/{planetId} {
+        allow get: if isSignedIn()
+          && isValidId(saveId)
+          && isValidId(planetId)
+          && isOwnerBySaveId(saveId)
+          && (resource == null || resource.data.ownerId == request.auth.uid);
+
+        allow list: if isSignedIn()
+          && isValidId(saveId)
+          && isOwnerBySaveId(saveId);
+
+        allow create: if isSignedIn()
+          && isValidId(saveId)
+          && isValidId(planetId)
+          && isOwnerBySaveId(saveId)
+          && incoming().ownerId == request.auth.uid
+          && incoming().saveId == saveId
+          && incoming().id == planetId;
+
+        allow update: if isSignedIn()
+          && isValidId(saveId)
+          && isValidId(planetId)
+          && isOwnerBySaveId(saveId)
+          && existing().ownerId == request.auth.uid
+          && incoming().ownerId == request.auth.uid
+          && incoming().saveId == saveId
+          && incoming().id == planetId;
+
+        allow delete: if isSignedIn()
+          && isValidId(saveId)
+          && isValidId(planetId)
+          && isOwnerBySaveId(saveId)
+          && existing().ownerId == request.auth.uid;
+      }
+
+      match /backups/{backupId} {
+        allow read: if isSignedIn()
+          && isValidBackupId(backupId)
+          && (
+            isOwnerBySaveId(saveId)
+            || (resource != null && 'ownerId' in resource.data && resource.data.ownerId == request.auth.uid)
+          );
+
+        allow create: if isSignedIn()
+          && isValidBackupId(backupId)
+          && (
+            isOwnerBySaveId(saveId)
+            || (
+              exists(/databases/$(database)/documents/gameSaves/$(saveId))
+              && get(/databases/$(database)/documents/gameSaves/$(saveId)).data.ownerId == request.auth.uid
+            )
+          )
+          && isValidBackupPayload(saveId, backupId);
+
+        allow update: if isSignedIn()
+          && isValidBackupId(backupId)
+          && (
+            isOwnerBySaveId(saveId)
+            || (resource != null && 'ownerId' in resource.data && resource.data.ownerId == request.auth.uid)
+          )
+          && (resource == null || !('ownerId' in resource.data) || resource.data.ownerId == request.auth.uid)
+          && isValidBackupPayload(saveId, backupId);
+
+        allow delete: if isSignedIn()
+          && isValidBackupId(backupId)
+          && (
+            isOwnerBySaveId(saveId)
+            || (resource != null && 'ownerId' in resource.data && resource.data.ownerId == request.auth.uid)
+          );
+      }
+    }
+
+    match /coupons/{couponId} {
+      allow get: if isSignedIn()
+        && (
+          (resource != null && resource.data.ownerId == request.auth.uid)
+          || (resource == null && couponId == 'GAME-PRIZE-50-' + request.auth.uid)
+        );
+
+      allow list: if isSignedIn()
+        && resource.data.ownerId == request.auth.uid;
+
+      allow create: if isSignedIn()
+        && couponId == 'GAME-PRIZE-50-' + request.auth.uid
+        && isValidCoupon(couponId);
+
+      allow update, delete: if false;
+    }
+  }
+}
